@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <title>Seni Seviyorum 💖</title>
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: black;
+      overflow: hidden;
+    }
+
+    canvas {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="canvas"></canvas>
+
+  <script>
+    const canvas = document.getElementById("canvas");
+    const ctx = canvas.getContext("2d");
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    const heart = "🕋";
+
+    const particles = [];
+    const text = "allah var gam yok";
+    const fontSize = 100;
+    const density = 6; // ne kadar yoğunlukta parçacık olacak (daha küçük = daha çok kalp)
+
+    // Yazıyı bir kez çizip pikselleri oku
+    function createParticles() {
+      const offscreen = document.createElement("canvas");
+      const offCtx = offscreen.getContext("2d");
+      offscreen.width = canvas.width;
+      offscreen.height = canvas.height;
+
+      offCtx.fillStyle = "white";
+      offCtx.font = `bold ${fontSize}px Arial`;
+      offCtx.textAlign = "center";
+      offCtx.textBaseline = "middle";
+      offCtx.fillText(text, canvas.width / 2, canvas.height / 2);
+
+      const imageData = offCtx.getImageData(0, 0, canvas.width, canvas.height);
+      for (let y = 0; y < canvas.height; y += density) {
+        for (let x = 0; x < canvas.width; x += density) {
+          const index = (y * canvas.width + x) * 4;
+          const alpha = imageData.data[index + 3];
+          if (alpha > 128) {
+            particles.push({
+              x: Math.random() * canvas.width,
+              y: Math.random() * canvas.height,
+              targetX: x,
+              targetY: y,
+              size: 14,
+              arrived: false
+            });
+          }
+        }
+      }
+    }
+
+    function drawHeart(x, y, size) {
+      ctx.font = `${size}px Arial`;
+      ctx.fillStyle = "#ff69b4"; // pembe ton
+      ctx.fillText(heart, x, y);
+    }
+
+    function animate() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      let allArrived = true;
+
+      particles.forEach(p => {
+        if (!p.arrived) {
+          const dx = p.targetX - p.x;
+          const dy = p.targetY - p.y;
+          const dist = Math.sqrt(dx * dx + dy * dy);
+
+          if (dist < 0.5) {
+            p.arrived = true;
+            p.x = p.targetX;
+            p.y = p.targetY;
+          } else {
+            p.x += dx * 0.08; // hız artırıldı
+            p.y += dy * 0.08;
+            allArrived = false;
+          }
+        }
+        drawHeart(p.x, p.y, p.size);
+      });
+
+      requestAnimationFrame(animate);
+    }
+
+    createParticles();
+    animate();
+  </script>
+</body>
+</html>
